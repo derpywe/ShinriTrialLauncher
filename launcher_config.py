@@ -3,6 +3,8 @@ import json
 from pathlib import Path
 from typing import Any, Dict
 
+from servers import LEGACY_HOSTS
+
 APPDATA = os.getenv("APPDATA")
 if APPDATA:
     BASE_DIR = Path(APPDATA) / "ShinriTrialLauncher"
@@ -44,9 +46,19 @@ def get_recent_servers() -> list:
     return load_config().get("recent_servers", [])
 
 
+def _normalize_address(address: str) -> str:
+    """Переводит устаревшие адреса серверов на актуальные."""
+    host, sep, port = address.rpartition(":")
+    if sep and host in LEGACY_HOSTS:
+        return f"{LEGACY_HOSTS[host]}:{port}"
+    return address
+
+
 def get_pinned_servers() -> set:
     """Множество адресов закреплённых серверов в формате 'ip:port'."""
-    return set(load_config().get("pinned_servers", []))
+    return {
+        _normalize_address(a) for a in load_config().get("pinned_servers", [])
+    }
 
 
 def is_server_pinned(ip: str, port: int) -> bool:
@@ -56,7 +68,9 @@ def is_server_pinned(ip: str, port: int) -> bool:
 def toggle_server_pin(ip: str, port: int) -> bool:
     """Переключает закрепление сервера. Возвращает новое состояние (True = закреплён)."""
     config = load_config()
-    pinned = set(config.get("pinned_servers", []))
+    pinned = {
+        _normalize_address(a) for a in config.get("pinned_servers", [])
+    }
     address = f"{ip}:{port}"
     if address in pinned:
         pinned.discard(address)
