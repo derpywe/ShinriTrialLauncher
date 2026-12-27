@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 from typing import Any, Dict
 
-from servers import LEGACY_HOSTS
+from servers import LEGACY_ADDRESSES
 
 APPDATA = os.getenv("APPDATA")
 if APPDATA:
@@ -47,11 +47,8 @@ def get_recent_servers() -> list:
 
 
 def _normalize_address(address: str) -> str:
-    """Переводит устаревшие адреса серверов на актуальные."""
-    host, sep, port = address.rpartition(":")
-    if sep and host in LEGACY_HOSTS:
-        return f"{LEGACY_HOSTS[host]}:{port}"
-    return address
+    """Переводит устаревший адрес сервера на актуальный."""
+    return LEGACY_ADDRESSES.get(address, address)
 
 
 def get_pinned_servers() -> set:
